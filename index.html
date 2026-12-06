@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>地質小探險家：科學遊戲樂園</title>
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 Google Fonts 圓體字型 (Noto Sans TC 與 Fredoka) 營造可愛親切感 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  
+  <style>
+    /* 設定全站可愛圓體字型與背景紋理 */
+    body {
+      font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+      background-color: #FEF9E7;
+      background-image: radial-gradient(#FDEBD0 2px, transparent 2px), radial-gradient(#FDEBD0 2px, #FEF9E7 2px);
+      background-size: 40px 40px;
+      background-position: 0 0, 20px 20px;
+      overflow-x: hidden;
+    }
+
+    /* 可愛浮動動畫 */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    .animate-float {
+      animation: float 3.5s ease-in-out infinite;
+    }
+
+    @keyframes float-delayed {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(-3deg); }
+    }
+    .animate-float-delayed {
+      animation: float-delayed 4s ease-in-out infinite 1s;
+    }
+
+    /* 遊戲按鈕立體按壓效果 */
+    .btn-bouncy {
+      transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-bouncy:hover {
+      transform: translateY(-3px) scale(1.02);
+    }
+    .btn-bouncy:active {
+      transform: translateY(3px) scale(0.98);
+    }
+
+    /* 載入轉圈動畫 */
+    .loader-spin {
+      border: 5px solid #F3F4F6;
+      border-top: 5px solid #F59E0B;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-amber-200 selection:text-amber-900">
+
+  <!-- 頂部裝飾雲朵與標題區 -->
+  <header class="relative pt-6 pb-8 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+    <!-- 背景可愛漂浮裝飾 SVG -->
+    <div class="hidden md:block absolute top-6 left-8 text-amber-400 opacity-80 animate-float pointer-events-none">
+      <!-- 太陽插畫 -->
+      <svg class="w-16 h-16" viewBox="0 0 64 64" fill="currentColor">
+        <circle cx="32" cy="32" r="14"/>
+        <path d="M32 6v6M32 52v6M6 32h6M52 32h6M13.6 13.6l4.2 4.2M46.2 46.2l4.2 4.2M13.6 50.4l4.2-4.2M46.2 17.8l4.2-4.2" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="hidden md:block absolute top-10 right-10 text-sky-300 opacity-90 animate-float-delayed pointer-events-none">
+      <!-- 雲朵插畫 -->
+      <svg class="w-24 h-16" viewBox="0 0 96 64" fill="currentColor">
+        <path d="M24 52h48a16 16 0 0 0 2-31.8A22 22 0 0 0 32 14a18 18 0 0 0-8 38z"/>
+      </svg>
+    </div>
+
+    <!-- 主標題橫幅 -->
+    <div class="bg-white/90 backdrop-blur-sm border-4 border-amber-400 rounded-3xl p-6 sm:p-8 shadow-[0_8px_0_#FBBF24] text-center relative z-10">
+      <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-800 font-bold px-4 py-1.5 rounded-full text-sm sm:text-base mb-3 border-2 border-amber-300">
+        <span>🌋 自然科學大冒險</span>
+        <span>•</span>
+        <span>國小互動學習</span>
+      </div>
+      
+      <h1 class="text-3xl sm:text-5xl font-black text-slate-800 tracking-wide mb-3 flex items-center justify-center gap-3 flex-wrap">
+        <span class="text-4xl sm:text-5xl animate-bounce">🧭</span>
+        <span>地質小探險家樂園</span>
+        <span class="text-4xl sm:text-5xl">🪨</span>
+      </h1>
+      
+      <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto font-medium">
+        歡迎來到地球科學秘密基地！背上你的探險背包，選擇下方關卡，一起解開北投火山與神奇岩石的秘密吧！
+      </p>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+    
+    <!-- 關卡選擇卡片區 -->
+    <section aria-label="選擇遊戲關卡" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+      
+      <!-- 關卡 1 卡片：北投地質調查員 -->
+      <div id="card-game-1" onclick="selectGame('game1')" role="button" tabindex="0"
+           class="btn-bouncy cursor-pointer bg-white rounded-3xl p-6 border-4 border-orange-400 shadow-[0_8px_0_#FB923C] relative overflow-hidden group transition-all">
+        <!-- 選中標籤 -->
+        <div id="badge-game-1" class="absolute top-4 right-4 bg-orange-500 text-white font-bold px-3 py-1 rounded-full text-sm shadow-sm flex items-center gap-1">
+          <span>🎮 遊玩中</span>
+        </div>
+
+        <div class="flex items-start gap-4">
+          <!-- 可愛火山與放大鏡圖示 -->
+          <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-orange-100 border-3 border-orange-300 flex-shrink-0 flex items-center justify-center text-5xl sm:text-6xl shadow-inner group-hover:scale-110 transition-transform">
+            🌋
+          </div>
+          <div class="flex-1 pt-1">
+            <span class="inline-block bg-orange-100 text-orange-700 font-bold text-xs px-2.5 py-1 rounded-lg mb-1.5">
+              第一關 • 實地大搜查
+            </span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800 mb-2 group-hover:text-orange-600 transition-colors">
+              北投地質調查員
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              前進神祕的北投地熱谷！拿起放大鏡觀察溫泉、硫磺與火山地形，成為最厲害的小小調查員！
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-5 pt-4 border-t-2 border-dashed border-orange-200 flex items-center justify-between">
+          <div class="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-orange-700">
+            <span>🔍 觀察任務</span>
+            <span>•</span>
+            <span>♨️ 溫泉奧秘</span>
+          </div>
+          <span class="bg-orange-500 text-white font-bold px-4 py-2 rounded-xl text-sm shadow-[0_3px_0_#C2410C] group-hover:bg-orange-600">
+            開始調查 ➔
+          </span>
+        </div>
+      </div>
+
+      <!-- 關卡 2 卡片：岩石形成接力賽：沉積岩 -->
+      <div id="card-game-2" onclick="selectGame('game2')" role="button" tabindex="0"
+           class="btn-bouncy cursor-pointer bg-white/85 hover:bg-white rounded-3xl p-6 border-4 border-sky-300 shadow-[0_8px_0_#7DD3FC] relative overflow-hidden group transition-all opacity-90 hover:opacity-100">
+        <!-- 選中標籤 (預設隱藏) -->
+        <div id="badge-game-2" class="hidden absolute top-4 right-4 bg-sky-500 text-white font-bold px-3 py-1 rounded-full text-sm shadow-sm flex items-center gap-1">
+          <span>🎮 遊玩中</span>
+        </div>
+
+        <div class="flex items-start gap-4">
+          <!-- 可愛層層岩石與河流圖示 -->
+          <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-sky-100 border-3 border-sky-300 flex-shrink-0 flex items-center justify-center text-5xl sm:text-6xl shadow-inner group-hover:scale-110 transition-transform">
+            🏞️
+          </div>
+          <div class="flex-1 pt-1">
+            <span class="inline-block bg-sky-100 text-sky-700 font-bold text-xs px-2.5 py-1 rounded-lg mb-1.5">
+              第二關 • 時間魔法賽
+            </span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800 mb-2 group-hover:text-sky-600 transition-colors">
+              岩石形成接力賽：沉積岩
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              小石頭與泥沙是怎麼變成堅硬的岩石呢？快來參加接力賽，體驗風化、搬運與層層堆積的魔法！
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-5 pt-4 border-t-2 border-dashed border-sky-200 flex items-center justify-between">
+          <div class="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-sky-700">
+            <span>🌊 河流搬運</span>
+            <span>•</span>
+            <span>🥪 層層堆積</span>
+          </div>
+          <span class="bg-sky-500 text-white font-bold px-4 py-2 rounded-xl text-sm shadow-[0_3px_0_#0369A1] group-hover:bg-sky-600">
+            參加接力 ➔
+          </span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 探險小百科提示條 (動態隨關卡切換) -->
+    <section id="tip-box" class="bg-emerald-50 border-3 border-emerald-400 rounded-2xl p-4 sm:p-5 mb-6 flex flex-col sm:flex-row items-center gap-4 shadow-sm">
+      <div class="w-12 h-12 rounded-full bg-emerald-400 text-white flex items-center justify-center text-2xl flex-shrink-0 shadow-sm">
+        💡
+      </div>
+      <div class="flex-1 text-center sm:text-left">
+        <h3 id="tip-title" class="font-black text-emerald-900 text-base sm:text-lg">
+          探險家小筆記：認識北投地質
+        </h3>
+        <p id="tip-content" class="text-emerald-800 text-sm sm:text-base mt-0.5">
+          北投位於大屯火山群旁，地底下有熱呼呼的岩漿庫，所以才有冒煙的地熱谷和特殊的「北投石」喔！
+        </p>
+      </div>
+    </section>
+
+    <!-- 遊戲遊玩舞台區 -->
+    <section id="game-stage" class="bg-white rounded-3xl border-4 border-amber-400 shadow-[0_10px_0_#FBBF24] p-3 sm:p-6 relative">
+      
+      <!-- 舞台頂部控制列 -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b-2 border-amber-100">
+        <div class="flex items-center gap-2.5">
+          <span id="stage-icon" class="text-2xl sm:text-3xl">🌋</span>
+          <h2 id="stage-title" class="text-lg sm:text-2xl font-black text-slate-800">
+            北投地質調查員
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- 重新載入遊戲按鈕 -->
+          <button onclick="reloadCurrentGame()" 
+                  class="btn-bouncy bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-3.5 py-2 rounded-xl text-sm border-2 border-amber-300 flex items-center gap-1.5"
+                  title="重新整理遊戲畫面">
+            <span>🔄</span>
+            <span>重新開始</span>
+          </button>
+
+          <!-- 全螢幕放大按鈕 -->
+          <button onclick="toggleFullscreen()" 
+                  class="btn-bouncy bg-indigo-500 hover:bg-indigo-600 text-white font-bold px-4 py-2 rounded-xl text-sm shadow-[0_3px_0_#3730A3] flex items-center gap-1.5">
+            <span>🖥️</span>
+            <span>全螢幕遊玩</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Iframe 容器 (包含載入動畫與雙遊戲切換) -->
+      <div id="iframe-wrapper" class="relative w-full rounded-2xl overflow-hidden bg-slate-100 border-2 border-slate-200" style="min-height: 700px;">
+        
+        <!-- 載入中提示畫面 -->
+        <div id="loading-overlay" class="absolute inset-0 bg-amber-50/90 backdrop-blur-sm flex flex-col items-center justify-center z-10 transition-opacity duration-300">
+          <div class="loader-spin mb-4"></div>
+          <p class="text-lg font-black text-amber-800">正在傳送至探險現場...</p>
+          <p class="text-sm text-amber-600 mt-1">請稍等一下下喔！</p>
+        </div>
+
+        <!-- 遊戲 1：北投地質調查員 -->
+        <iframe
+          id="iframe-game1"
+          src="https://arcade.padlet.com/game/4rwabyl1pq?embed=1"
+          title="北投地質調查員 - Padlet Arcade"
+          width="100%"
+          height="700"
+          style="border:none;border-radius:12px;"
+          allow="fullscreen"
+          loading="lazy"
+          onload="hideLoader()"
+          class="w-full block"
+        ></iframe>
+
+        <!-- 遊戲 2：岩石形成接力賽：沉積岩 (預設隱藏，切換時顯示) -->
+        <iframe
+          id="iframe-game2"
+          src="https://arcade.padlet.com/game/XpGdVEJ1Kw?embed=1"
+          title="岩石形成接力賽：沉積岩 - Padlet Arcade"
+          width="100%"
+          height="700"
+          style="border:none;border-radius:12px;"
+          allow="fullscreen"
+          loading="lazy"
+          onload="hideLoader()"
+          class="w-full hidden"
+        ></iframe>
+
+      </div>
+
+      <!-- 底部操作小提醒 -->
+      <div class="mt-4 flex flex-col sm:flex-row items-center justify-between text-xs sm:text-sm text-slate-500 gap-2 px-1">
+        <p>✨ 小提示：如果畫面太小，可以點擊右上角的「全螢幕遊玩」按鈕，玩起來更過癮喔！</p>
+        <p class="font-bold text-amber-600">Padlet Arcade 互動學習平台</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bg-amber-400/30 border-t-4 border-amber-300 py-6 px-4 text-center">
+    <p class="text-slate-700 font-bold text-sm sm:text-base">
+      🌍 保護地球環境，愛惜每一顆大自然的珍貴岩石 🪨
+    </p>
+    <p class="text-slate-500 text-xs mt-1">
+      國小自然科學輔助教材 • 地質小探險家首頁
+    </p>
+  </footer>
+
+  <!-- 互動控制腳本 -->
+  <script>
+    // 記錄目前正在遊玩的關卡 ('game1' 或 'game2')
+    let currentGame = 'game1';
+
+    // 關卡資料設定
+    const gameData = {
+      game1: {
+        icon: '🌋',
+        title: '北投地質調查員',
+        tipTitle: '探險家小筆記：認識北投地質',
+        tipContent: '北投位於大屯火山群旁，地底下有熱呼呼的岩漿庫，所以才有冒煙的地熱谷和特殊的「北投石」喔！'
+      },
+      game2: {
+        icon: '🏞️',
+        title: '岩石形成接力賽：沉積岩',
+        tipTitle: '探險家小筆記：沉積岩的三明治秘密',
+        tipContent: '沉積岩就像大自然做的千層三明治！石頭碎屑經過河流搬運、一層層堆疊壓緊，經過好幾萬年就變成岩石囉！'
+      }
+    };
+
+    /**
+     * 隱藏載入中遮罩
+     */
+    function hideLoader() {
+      const loader = document.getElementById('loading-overlay');
+      if (loader) {
+        loader.style.opacity = '0';
+        setTimeout(() => {
+          loader.style.display = 'none';
+        }, 300);
+      }
+    }
+
+    /**
+     * 顯示載入中遮罩
+     */
+    function showLoader() {
+      const loader = document.getElementById('loading-overlay');
+      if (loader) {
+        loader.style.display = 'flex';
+        // 強制重繪以觸發漸變
+        void loader.offsetWidth;
+        loader.style.opacity = '1';
+      }
+    }
+
+    /**
+     * 切換選擇的遊戲關卡
+     * @param {string} gameKey - 'game1' 或 'game2'
+     */
+    function selectGame(gameKey) {
+      if (currentGame === gameKey) {
+        // 如果已經在該關卡，平滑捲動到遊戲區
+        document.getElementById('game-stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+
+      currentGame = gameKey;
+      const data = gameData[gameKey];
+
+      // 1. 更新卡片視覺狀態
+      const card1 = document.getElementById('card-game-1');
+      const card2 = document.getElementById('card-game-2');
+      const badge1 = document.getElementById('badge-game-1');
+      const badge2 = document.getElementById('badge-game-2');
+
+      if (gameKey === 'game1') {
+        card1.classList.remove('opacity-90', 'bg-white/85');
+        card1.classList.add('bg-white', 'ring-4', 'ring-orange-200');
+        badge1.classList.remove('hidden');
+
+        card2.classList.add('opacity-90', 'bg-white/85');
+        card2.classList.remove('bg-white', 'ring-4', 'ring-sky-200');
+        badge2.classList.add('hidden');
+      } else {
+        card2.classList.remove('opacity-90', 'bg-white/85');
+        card2.classList.add('bg-white', 'ring-4', 'ring-sky-200');
+        badge2.classList.remove('hidden');
+
+        card1.classList.add('opacity-90', 'bg-white/85');
+        card1.classList.remove('bg-white', 'ring-4', 'ring-orange-200');
+        badge1.classList.add('hidden');
+      }
+
+      // 2. 更新小百科提示內容
+      document.getElementById('tip-title').textContent = data.tipTitle;
+      document.getElementById('tip-content').textContent = data.tipContent;
+
+      // 3. 更新舞台標題與圖示
+      document.getElementById('stage-icon').textContent = data.icon;
+      document.getElementById('stage-title').textContent = data.title;
+
+      // 4. 切換顯示的 iframe
+      const iframe1 = document.getElementById('iframe-game1');
+      const iframe2 = document.getElementById('iframe-game2');
+
+      if (gameKey === 'game1') {
+        iframe1.classList.remove('hidden');
+        iframe1.classList.add('block');
+        iframe2.classList.add('hidden');
+        iframe2.classList.remove('block');
+      } else {
+        iframe2.classList.remove('hidden');
+        iframe2.classList.add('block');
+        iframe1.classList.add('hidden');
+        iframe1.classList.remove('block');
+      }
+
+      // 5. 平滑捲動到遊戲舞台區，方便小朋友直接開始玩
+      document.getElementById('game-stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /**
+     * 重新載入目前正在玩的遊戲
+     */
+    function reloadCurrentGame() {
+      showLoader();
+      const activeIframe = document.getElementById(`iframe-${currentGame}`);
+      if (activeIframe) {
+        // 重新指定 src 觸發重新載入
+        const currentSrc = activeIframe.src;
+        activeIframe.src = currentSrc;
+      }
+      // 安全機制：最多 2.5 秒後自動隱藏載入畫面
+      setTimeout(hideLoader, 2500);
+    }
+
+    /**
+     * 切換遊戲舞台全螢幕模式
+     */
+    function toggleFullscreen() {
+      const wrapper = document.getElementById('iframe-wrapper');
+      if (!wrapper) return;
+
+      try {
+        if (!document.fullscreenElement) {
+          if (wrapper.requestFullscreen) {
+            wrapper.requestFullscreen();
+          } else if (wrapper.webkitRequestFullscreen) { /* Safari */
+            wrapper.webkitRequestFullscreen();
+          }
+        } else {
+          if (document.exitFullscreen) {
+            document.exitFullscreen();
+          }
+        }
+      } catch (err) {
+        console.warn('全螢幕切換受限:', err);
+      }
+    }
+
+    // 支援鍵盤 Enter 鍵觸發卡片選擇 (無障礙設計)
+    document.getElementById('card-game-1').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectGame('game1');
+      }
+    });
+    document.getElementById('card-game-2').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectGame('game2');
+      }
+    });
+
+    // 頁面載入後確保初始卡片樣式與載入遮罩狀態正確
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('card-game-1').classList.add('ring-4', 'ring-orange-200');
+      // 預防網路較慢時遮罩停留過久
+      setTimeout(hideLoader, 3000);
+    });
+  </script>
+</body>
+</html>
